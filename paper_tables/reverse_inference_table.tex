@@ -1,0 +1,35 @@
+\begin{table}[h]
+\centering
+\caption{Reverse inference: continuous RMSE (held-out feature) and label NLL. Lower is better; N/A where a baseline cannot answer the query.}
+\label{tab:reverse_inference}
+\begin{tabular}{llcc}
+\toprule
+Dataset & Method & Cont.\ RMSE $\downarrow$ & Label NLL $\downarrow$ \\
+\midrule
+heart_disease & KDM & 1.171 $\pm$ 0.138 & 0.433 $\pm$ 0.109 \\
+heart_disease & Mean/Mode & 0.984 $\pm$ 0.198 & 0.691 $\pm$ 0.000 \\
+heart_disease & kNN & 1.054 $\pm$ 0.228 & 0.691 $\pm$ 0.000 \\
+heart_disease & MSPN & 1.073 $\pm$ 0.138 & 0.531 $\pm$ 0.050 \\
+heart_disease & EiNet & N/A & 0.487 $\pm$ 0.028 \\
+\midrule
+australian_credit & KDM & 1.065 $\pm$ 0.116 & 0.386 $\pm$ 0.013 \\
+australian_credit & Mean/Mode & 0.950 $\pm$ 0.084 & 0.686 $\pm$ 0.000 \\
+australian_credit & kNN & 0.874 $\pm$ 0.060 & 0.686 $\pm$ 0.000 \\
+australian_credit & MSPN & 0.988 $\pm$ 0.052 & 0.529 $\pm$ 0.038 \\
+australian_credit & EiNet & N/A & 0.389 $\pm$ 0.041 \\
+\midrule
+german_credit & KDM & 1.175 $\pm$ 0.075 & 0.613 $\pm$ 0.111 \\
+german_credit & Mean/Mode & 1.124 $\pm$ 0.028 & 0.611 $\pm$ 0.000 \\
+german_credit & kNN & 0.854 $\pm$ 0.025 & 0.611 $\pm$ 0.000 \\
+german_credit & MSPN & 0.927 $\pm$ 0.064 & 0.557 $\pm$ 0.015 \\
+german_credit & EiNet & N/A & 0.564 $\pm$ 0.053 \\
+\midrule
+crx & KDM & 1.002 $\pm$ 0.109 & 0.332 $\pm$ 0.054 \\
+crx & Mean/Mode & 0.973 $\pm$ 0.049 & 0.688 $\pm$ 0.000 \\
+crx & kNN & 0.883 $\pm$ 0.052 & 0.688 $\pm$ 0.000 \\
+crx & MSPN & 0.988 $\pm$ 0.077 & 0.503 $\pm$ 0.013 \\
+crx & EiNet & N/A & 0.358 $\pm$ 0.045 \\
+\midrule
+\bottomrule
+\end{tabular}
+\end{table}

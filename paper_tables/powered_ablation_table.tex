@@ -1,0 +1,18 @@
+\begin{table}[h]
+\centering
+\caption{Powered ablation across all five primary datasets under repeated 5-fold CV. Each cell: median accuracy (\%), \#collapsed folds (accuracy pinned at the majority base rate), and $*$ where the full model significantly outperforms the ablation (paired Wilcoxon, $p<0.05$).}
+\label{tab:powered_ablation}
+\begin{tabular}{lcccc}
+\toprule
+Ablation & Heart Disease & German Credit & Pima Diabetes & Australian Credit \\
+\midrule
+\textbf{Full DPN} & 85.7 (0c) & 75.8 (5c) & -- & 88.0 (0c) \\
+No Cartesian product (concat) & 84.7 (0c)$^{*}$ & 75.0 (10c)$^{*}$ & -- & 86.6 (4c)$^{*}$ \\
+Single branch & 79.8 (0c)$^{*}$ & 72.5 (19c)$^{*}$ & 75.6 (0c) & 84.8 (0c)$^{*}$ \\
+RBF on all branches & 84.7 (0c)$^{*}$ & 74.2 (2c)$^{*}$ & -- & 87.0 (0c)$^{*}$ \\
+Prototypes x0.5 & 85.0 (2c) & 74.8 (9c) & -- & 87.3 (3c) \\
+Prototypes x2 & 85.0 (0c) & 76.5 (2c) & -- & 87.3 (0c) \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}\\ \footnotesize{``$n$c'' = number of collapsed folds.}
+\end{table}

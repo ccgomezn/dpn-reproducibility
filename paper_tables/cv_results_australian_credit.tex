@@ -1,0 +1,23 @@
+\begin{table}[h]
+\centering
+\caption{Classification results on Australian Credit (mean $\pm$ 95\% CI over 50 repeated-CV estimates).}
+\label{tab:australian_credit_cv}
+\begin{tabular}{lcccc}
+\toprule
+Method & Accuracy (\%) & AUC & ECE $\downarrow$ & NLL $\downarrow$ \\
+\midrule
+KDM_Flat & 82.33 $\pm$ 0.90 & 0.8937 $\pm$ 0.0076 & 0.0860 $\pm$ 0.0070 & 0.4296 $\pm$ 0.0192 \\
+MSPN & 75.07 $\pm$ 1.34 & 0.7962 $\pm$ 0.0154 & 0.1837 $\pm$ 0.0108 & 0.8114 $\pm$ 0.0455 \\
+BN_Disc & 85.96 $\pm$ 0.75 & 0.9250 $\pm$ 0.0054 & 0.0710 $\pm$ 0.0052 & 0.3691 $\pm$ 0.0209 \\
+EiNet & 84.74 $\pm$ 0.71 & 0.9134 $\pm$ 0.0057 & 0.0679 $\pm$ 0.0050 & 0.3709 $\pm$ 0.0115 \\
+CC & 80.78 $\pm$ 0.80 & 0.8603 $\pm$ 0.0087 & 0.1714 $\pm$ 0.0079 & 1.4812 $\pm$ 0.1149 \\
+PFC & 57.58 $\pm$ 0.69 & 0.8379 $\pm$ 0.0149 & 0.4180 $\pm$ 0.0071 & 3.3990 $\pm$ 0.1892 \\
+MLP & 84.43 $\pm$ 0.89 & 0.9096 $\pm$ 0.0073 & 0.0928 $\pm$ 0.0125 & 0.3977 $\pm$ 0.0199 \\
+XGBoost & 86.41 $\pm$ 0.75 & 0.9276 $\pm$ 0.0061 & 0.0845 $\pm$ 0.0063 & 0.3970 $\pm$ 0.0244 \\
+RandomForest & 86.97 $\pm$ 0.82 & 0.9337 $\pm$ 0.0058 & 0.0732 $\pm$ 0.0048 & 0.3342 $\pm$ 0.0145 \\
+GradientBoosting & 86.49 $\pm$ 0.92 & 0.9269 $\pm$ 0.0066 & 0.1111 $\pm$ 0.0075 & 0.5140 $\pm$ 0.0382 \\
+LightGBM & 86.00 $\pm$ 0.81 & 0.9279 $\pm$ 0.0059 & 0.0974 $\pm$ 0.0069 & 0.4467 $\pm$ 0.0311 \\
+\textbf{DPN (Ours)} & \textbf{87.58 $\pm$ 0.75} & 0.9119 $\pm$ 0.0059 & 0.0851 $\pm$ 0.0065 & 0.3759 $\pm$ 0.0142 \\
+\bottomrule
+\end{tabular}
+\end{table}

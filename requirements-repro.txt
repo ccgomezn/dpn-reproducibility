@@ -1,0 +1,32 @@
+# Runtime dependencies for reproducing the DPN experiments in THIS bundle.
+#
+# The experiment drivers in scripts/ force the PyTorch Keras backend
+# (they set KERAS_BACKEND=torch), so they need Keras 3 + a torch install
+# rather than the TensorFlow/tf-keras stack pinned in requirements.txt
+# (that file is the original `kdm` package's declared dependency set).
+#
+# Versions below are the ones the shipped results were produced/verified with
+# (Python 3.12). Newer patch releases are generally fine.
+
+# --- Keras 3 + PyTorch backend (required) ---
+keras>=3.10
+torch>=2.4
+
+# --- Core scientific stack (required) ---
+numpy>=1.26,<2.0
+scipy>=1.11
+scikit-learn>=1.4
+pandas>=2.0
+
+# --- Plotting / graph rendering (required by some drivers & plotting utils) ---
+matplotlib>=3.7
+networkx>=3.0
+
+# --- Optional discriminative baselines (run_baselines.py skips them if absent) ---
+# xgboost>=1.7.0        # also needs the OpenMP runtime (e.g. `brew install libomp` on macOS)
+# lightgbm>=3.3.0
+
+# --- Optional probabilistic-circuit baselines (probabilistic_wrappers.py skips them if absent) ---
+# spflow                # MSPN baseline
+# pgmpy                 # BN_Disc baseline
+# (EiNet / CC / PFC baselines have their own optional dependencies; see probabilistic_wrappers.py)

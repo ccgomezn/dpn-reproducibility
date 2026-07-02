@@ -1,0 +1,17 @@
+\begin{table}[h]
+\centering
+\caption{Classification Results on Auto MPG Dataset}
+\label{tab:auto_mpg_results}
+\begin{tabular}{lccc}
+\toprule
+Method & Accuracy (\%) & AUC & ECE $\downarrow$ \\
+\midrule
+MLP & 90.13 $\pm$ 2.58 & 0.9649 $\pm$ 0.0152 & 0.0970 $\pm$ 0.0583 \\
+GradientBoosting & 93.16 $\pm$ 2.84 & 0.9794 $\pm$ 0.0098 & 0.0701 $\pm$ 0.0173 \\
+\textbf{RandomForest} & \textbf{94.43 $\pm$ 1.89} & 0.9807 $\pm$ 0.0120 & 0.0670 $\pm$ 0.0122 \\
+XGBoost & 92.91 $\pm$ 1.72 & 0.9809 $\pm$ 0.0105 & 0.0604 $\pm$ 0.0153 \\
+LightGBM & 92.91 $\pm$ 2.61 & 0.9762 $\pm$ 0.0105 & 0.0733 $\pm$ 0.0160 \\
+KDM (Ours) & 92.15 $\pm$ 1.48 & 0.9645 $\pm$ 0.0173 & 0.0775 $\pm$ 0.0216 \\
+\bottomrule
+\end{tabular}
+\end{table}

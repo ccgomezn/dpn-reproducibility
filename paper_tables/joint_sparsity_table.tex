@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Empirical sparsity of the rank-1 Cartesian join at the target node. $D=d_c\cdot d_d$ is the full joint dimension; ESS $=1/\sum_{ij}p_{ij}^2$ is the mean effective support; $k_{95}$ is the mean number of coordinates holding 95\% of the joint mass; $k^\star$ is the smallest top-$k$ (per row) at which pruned inference loses $\le 0.5$pp accuracy vs.\ the exact model (post-hoc, seed 42 test folds). The join concentrates on $5$--$10\%$ of $D$, so the target matmul feature dimension can be cut $\sim3$--$25\times$ with negligible accuracy change.}
+\label{tab:joint-sparsity}
+\begin{tabular}{lrrrrr}
+\toprule
+Dataset & $D$ & ESS & ESS/$D$ & $k_{95}$ & $k^\star$ ($\le0.5$pp) \\
+\midrule
+Heart & 196 & 17.1 & 9\% & 48 & 16 (8\%) \\
+German & 192 & 9.7 & 5\% & 31 & 64 (33\%) \\
+Adult & 180 & 13.8 & 8\% & 46 & 8 (4\%) \\
+Australian & 168 & 16.8 & 10\% & 43 & 32 (19\%) \\
+CRX & 168 & 13.8 & 8\% & 33 & 16 (10\%) \\
+Dermatology & 96 & 6.7 & 7\% & 13 & 16 (17\%) \\
+Auto MPG & 36 & 2.9 & 8\% & 5 & 4 (11\%) \\
+\bottomrule
+\end{tabular}
+\end{table}

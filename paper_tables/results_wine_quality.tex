@@ -1,0 +1,17 @@
+\begin{table}[h]
+\centering
+\caption{Classification Results on Wine Quality Dataset}
+\label{tab:wine_quality_results}
+\begin{tabular}{lccc}
+\toprule
+Method & Accuracy (\%) & AUC & ECE $\downarrow$ \\
+\midrule
+MLP & 83.25 $\pm$ 1.22 & 0.8486 $\pm$ 0.0140 & 0.0292 $\pm$ 0.0072 \\
+GradientBoosting & 88.18 $\pm$ 0.72 & 0.9042 $\pm$ 0.0114 & 0.0359 $\pm$ 0.0079 \\
+\textbf{RandomForest} & \textbf{88.78 $\pm$ 1.15} & 0.9180 $\pm$ 0.0096 & 0.0364 $\pm$ 0.0111 \\
+XGBoost & 87.80 $\pm$ 0.98 & 0.9045 $\pm$ 0.0103 & 0.0303 $\pm$ 0.0041 \\
+LightGBM & 87.82 $\pm$ 0.81 & 0.9026 $\pm$ 0.0110 & 0.0344 $\pm$ 0.0083 \\
+KDM (Ours) & 82.18 $\pm$ 1.12 & 0.7809 $\pm$ 0.0746 & 0.0466 $\pm$ 0.0265 \\
+\bottomrule
+\end{tabular}
+\end{table}

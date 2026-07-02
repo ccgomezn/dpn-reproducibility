@@ -1,0 +1,23 @@
+\begin{table}[h]
+\centering
+\caption{Classification results on PIMA Diabetes (mean $\pm$ 95\% CI over 50 repeated-CV estimates).}
+\label{tab:pima_diabetes_cv}
+\begin{tabular}{lcccc}
+\toprule
+Method & Accuracy (\%) & AUC & ECE $\downarrow$ & NLL $\downarrow$ \\
+\midrule
+KDM_Flat & 72.93 $\pm$ 1.02 & 0.7891 $\pm$ 0.0108 & 0.1238 $\pm$ 0.0083 & 0.5959 $\pm$ 0.0205 \\
+MSPN & 61.91 $\pm$ 2.04 & 0.6602 $\pm$ 0.0157 & 0.3151 $\pm$ 0.0198 & 1.4933 $\pm$ 0.1147 \\
+BN_Disc & 74.74 $\pm$ 0.93 & 0.8108 $\pm$ 0.0106 & 0.0827 $\pm$ 0.0069 & 0.5064 $\pm$ 0.0140 \\
+\textbf{EiNet} & \textbf{76.96 $\pm$ 0.86} & 0.8290 $\pm$ 0.0073 & 0.0830 $\pm$ 0.0054 & 0.4902 $\pm$ 0.0069 \\
+CC & 72.16 $\pm$ 0.92 & 0.7787 $\pm$ 0.0091 & 0.1473 $\pm$ 0.0079 & 0.7087 $\pm$ 0.0290 \\
+PFC & 65.35 $\pm$ 0.15 & 0.7496 $\pm$ 0.0100 & 0.3357 $\pm$ 0.0015 & 1.9483 $\pm$ 0.0411 \\
+MLP & 75.07 $\pm$ 0.85 & 0.8276 $\pm$ 0.0104 & 0.1074 $\pm$ 0.0126 & 0.5124 $\pm$ 0.0197 \\
+XGBoost & 74.44 $\pm$ 0.70 & 0.8103 $\pm$ 0.0081 & 0.1349 $\pm$ 0.0066 & 0.6023 $\pm$ 0.0204 \\
+RandomForest & 76.26 $\pm$ 0.68 & 0.8314 $\pm$ 0.0077 & 0.0718 $\pm$ 0.0044 & 0.4780 $\pm$ 0.0090 \\
+GradientBoosting & 75.00 $\pm$ 0.68 & 0.8150 $\pm$ 0.0075 & 0.1640 $\pm$ 0.0070 & 0.6857 $\pm$ 0.0238 \\
+LightGBM & 73.79 $\pm$ 0.81 & 0.8031 $\pm$ 0.0075 & 0.1479 $\pm$ 0.0080 & 0.6443 $\pm$ 0.0223 \\
+DPN (Ours) & 75.17 $\pm$ 0.87 & 0.7753 $\pm$ 0.0131 & 0.1097 $\pm$ 0.0095 & 0.5752 $\pm$ 0.0191 \\
+\bottomrule
+\end{tabular}
+\end{table}

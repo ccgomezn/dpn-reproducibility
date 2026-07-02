@@ -1,0 +1,17 @@
+\begin{table}[h]
+\centering
+\caption{Classification Results on Credit Approval (CRX) Dataset}
+\label{tab:credit_approval_(crx)_results}
+\begin{tabular}{lccc}
+\toprule
+Method & Accuracy (\%) & AUC & ECE $\downarrow$ \\
+\midrule
+MLP & 85.95 $\pm$ 0.61 & 0.9267 $\pm$ 0.0131 & 0.0949 $\pm$ 0.0405 \\
+GradientBoosting & 87.63 $\pm$ 0.89 & 0.9390 $\pm$ 0.0172 & 0.0759 $\pm$ 0.0215 \\
+RandomForest & 88.09 $\pm$ 1.84 & 0.9417 $\pm$ 0.0140 & 0.0763 $\pm$ 0.0148 \\
+\textbf{XGBoost} & \textbf{88.40 $\pm$ 1.01} & 0.9395 $\pm$ 0.0156 & 0.0710 $\pm$ 0.0147 \\
+LightGBM & 87.33 $\pm$ 1.64 & 0.9344 $\pm$ 0.0195 & 0.0727 $\pm$ 0.0218 \\
+KDM (Ours) & 87.94 $\pm$ 1.77 & 0.9238 $\pm$ 0.0187 & 0.0800 $\pm$ 0.0053 \\
+\bottomrule
+\end{tabular}
+\end{table}

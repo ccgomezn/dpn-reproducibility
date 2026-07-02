@@ -1,0 +1,20 @@
+dataset,ablation,label,median_acc,mean_acc,n_folds,n_collapsed
+heart_disease,full,Full DPN,0.8572033898305085,0.852864406779661,50,0
+heart_disease,no_cartesian,No Cartesian product (concat),0.847457627118644,0.8393898305084746,50,0
+heart_disease,single_branch,Single branch,0.7983050847457627,0.7996553672316383,50,0
+heart_disease,kernel_choice,RBF on all branches,0.847457627118644,0.8428022598870056,50,0
+heart_disease,prototype_count_half,Prototypes x0.5,0.85,0.8368192090395482,50,2
+heart_disease,prototype_count_double,Prototypes x2,0.85,0.8552316384180791,50,0
+german_credit,full,Full DPN,0.7575000000000001,0.7570999999999999,50,5
+german_credit,no_cartesian,No Cartesian product (concat),0.75,0.7463,50,10
+german_credit,single_branch,Single branch,0.725,0.7289,50,19
+german_credit,kernel_choice,RBF on all branches,0.7424999999999999,0.7472,50,2
+german_credit,prototype_count_half,Prototypes x0.5,0.7475,0.7508,50,9
+german_credit,prototype_count_double,Prototypes x2,0.765,0.7636000000000002,50,2
+pima_diabetes,single_branch,Single branch,0.7557083439436381,0.7540242763772175,50,0
+australian_credit,full,Full DPN,0.8804347826086957,0.8763768115942028,50,0
+australian_credit,no_cartesian,No Cartesian product (concat),0.8659420289855073,0.826376811594203,50,4
+australian_credit,single_branch,Single branch,0.8478260869565217,0.8518840579710145,50,0
+australian_credit,kernel_choice,RBF on all branches,0.8695652173913043,0.8710144927536233,50,0
+australian_credit,prototype_count_half,Prototypes x0.5,0.8731884057971014,0.8524637681159419,50,3
+australian_credit,prototype_count_double,Prototypes x2,0.8731884057971014,0.8739130434782609,50,0

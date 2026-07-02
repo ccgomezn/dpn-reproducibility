@@ -1,0 +1,245 @@
+\section{Experiments}
+\label{sec:experiments}
+
+We evaluate the Kernel Density Matrix (KDM) graph model on three benchmark datasets commonly used for Bayesian network classification. These datasets feature mixed continuous and discrete variables, varying sample sizes, and different class distributions, allowing us to assess KDM's performance across diverse scenarios.
+
+\subsection{Experimental Setup}
+
+All experiments follow a consistent methodology:
+\begin{itemize}
+    \item \textbf{Data splitting}: 80/20 stratified train-test split with fixed random seed for reproducibility
+    \item \textbf{Preprocessing}: StandardScaler normalization for continuous features; one-hot encoding for categorical features
+    \item \textbf{Architecture}: KDM graph model with dual-branch structure---RBF kernels for continuous feature processing and Cosine kernels for discrete feature processing
+    \item \textbf{Training}: Adam optimizer with learning rate warmup and cosine decay schedule; early stopping based on validation accuracy
+    \item \textbf{Evaluation metrics}: Accuracy, Precision, Recall, F1-Score, and ROC-AUC
+\end{itemize}
+
+We compare KDM against both traditional Bayesian network methods and modern neural baselines:
+\begin{itemize}
+    \item \textbf{Bayesian Networks}: Na\"ive Bayes, Tree-Augmented Na\"ive Bayes (TAN), Forest-Augmented Na\"ive Bayes (FAN), and BN with Markov Blanket
+    \item \textbf{Neural Baselines}: Multi-Layer Perceptron (MLP) with 2 hidden layers (64, 32 units), Gradient Boosting, and Random Forest
+\end{itemize}
+
+Neural baselines were run with 5 different random seeds to report mean and standard deviation.
+
+%==============================================================================
+\subsection{UCI Heart Disease Dataset}
+\label{sec:exp_heart}
+
+\subsubsection{Dataset Description}
+
+The UCI Cleveland Heart Disease dataset~\citep{detrano1989international} comprises 303 patient records with 13 clinical attributes and a binary target variable indicating presence or absence of heart disease. The dataset contains intrinsically mixed-type data:
+
+\textbf{Continuous features (5)}: Age (years), resting blood pressure (mmHg), serum cholesterol (mg/dL), maximum heart rate achieved, and ST depression induced by exercise.
+
+\textbf{Discrete features (8)}: Sex (male/female), chest pain type (4 categories), fasting blood sugar $>$120 mg/dL (binary), resting ECG results (3 categories), exercise-induced angina (binary), ST segment slope (3 categories), number of major vessels colored by fluoroscopy (0--3), and thalassemia type (3 categories).
+
+\textbf{Target variable}: Binary classification indicating presence (1) or absence (0) of heart disease. The dataset contains 297 complete records after removing 6 instances with missing values, with 165 patients having heart disease and 132 without (approximately 55/45 class distribution).
+
+\subsubsection{Model Architecture}
+
+For this dataset, we employ a dual-branch KDM graph architecture:
+\begin{itemize}
+    \item \textbf{Continuous branch}: $\text{dim}_x = 5 \rightarrow \text{dim}_y = 14$, with 25 components and trainable RBF kernel
+    \item \textbf{Discrete branch}: $\text{dim}_x = 23 \rightarrow \text{dim}_y = 14$, with 25 components and Cosine kernel
+    \item \textbf{Target layer}: $\text{dim}_x = 196$ (Cartesian product of both branches) $\rightarrow \text{dim}_y = 2$, with 35 components
+\end{itemize}
+
+\subsubsection{Results}
+
+Table~\ref{tab:heart_results} presents the performance comparison on the Heart Disease dataset.
+
+\begin{table}[h]
+\centering
+\caption{Performance comparison on UCI Heart Disease dataset}
+\label{tab:heart_results}
+\begin{tabular}{lcc}
+\toprule
+Method & Accuracy & Std. \\
+\midrule
+\multicolumn{3}{l}{\textit{Bayesian Network Methods}} \\
+Na\"ive Bayes & $\sim$80\% & -- \\
+Tree-Augmented Na\"ive Bayes (TAN) & $\sim$85\% & -- \\
+BN with Markov Blanket & 86--89\% & -- \\
+\midrule
+\multicolumn{3}{l}{\textit{Neural Baselines}} \\
+MLP (2 hidden layers) & 80.67\% & 4.03 \\
+Gradient Boosting & 80.00\% & 2.36 \\
+Random Forest & 82.33\% & 2.71 \\
+\midrule
+\textbf{KDM Graph Model} & \textbf{90.00\%} & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The KDM graph model achieves 90.00\% accuracy, outperforming all baselines including the Bayesian Network with Markov Blanket (89\%) and the best neural baseline (Random Forest at 82.33\%). This represents a substantial improvement of +7.67 percentage points over Random Forest and +1 percentage point over the strongest Bayesian network baseline.
+
+%==============================================================================
+\subsection{German Credit Dataset}
+\label{sec:exp_german}
+
+\subsubsection{Dataset Description}
+
+The German Credit dataset~\citep{statlog_german} from the UCI Machine Learning Repository consists of 1,000 instances with 20 predictive features for binary credit risk classification. This dataset is particularly relevant for evaluating probabilistic models on mixed-type financial data.
+
+\textbf{Continuous features (7)}: Duration of credit in months, credit amount in Deutsche Mark, installment rate as percentage of disposable income, present residence duration in years, age in years, number of existing credits at this bank, and number of people liable for maintenance.
+
+\textbf{Discrete features (13)}: Status of existing checking account (4 categories), credit history (5 categories), purpose of credit (10 categories), savings account/bonds (5 categories), present employment duration (5 categories), personal status and sex (4 categories), other debtors/guarantors (3 categories), property ownership (4 categories), other installment plans (3 categories), housing type (3 categories), job classification (4 categories), telephone registration (2 categories), and foreign worker status (2 categories).
+
+\textbf{Target variable}: Binary classification indicating good (1) or bad (2) credit risk. The dataset exhibits moderate class imbalance with 700 good credit cases (70\%) and 300 bad credit cases (30\%).
+
+\subsubsection{Model Architecture}
+
+The KDM graph architecture for German Credit:
+\begin{itemize}
+    \item \textbf{Continuous branch}: $\text{dim}_x = 7 \rightarrow \text{dim}_y = 12$, with 30 components and trainable RBF kernel
+    \item \textbf{Discrete branch}: $\text{dim}_x = 54 \rightarrow \text{dim}_y = 16$, with 35 components and Cosine kernel
+    \item \textbf{Target layer}: $\text{dim}_x = 192 \rightarrow \text{dim}_y = 2$, with 40 components
+\end{itemize}
+
+\subsubsection{Results}
+
+Table~\ref{tab:german_results} presents the performance comparison. We compare against Bayesian network baselines reported by Zonneveldt et al.~\citep{zonneveldt2010bayesian}, who conducted comprehensive experiments using 30 repetitions with 90/10 train-test splits.
+
+\begin{table}[h]
+\centering
+\caption{Performance comparison on German Credit dataset}
+\label{tab:german_results}
+\begin{tabular}{lcc}
+\toprule
+Method & Accuracy & Std. \\
+\midrule
+\multicolumn{3}{l}{\textit{Bayesian Network Methods}} \\
+Na\"ive Bayes (20 variables) & 75.47\% & 4.34 \\
+Na\"ive Bayes (13 variables) & 74.30\% & 5.06 \\
+Tree-Augmented Na\"ive Bayes (TAN) & 75.10\% & 5.23 \\
+Forest-Augmented Na\"ive Bayes (FAN) & 77.10\% & 4.19 \\
+Handcrafted Causal Network & 70.97\% & 3.57 \\
+\midrule
+\multicolumn{3}{l}{\textit{Neural Baselines}} \\
+MLP (2 hidden layers) & 72.40\% & 2.52 \\
+Gradient Boosting & 74.40\% & 2.92 \\
+Random Forest & 75.80\% & 2.58 \\
+\midrule
+\textbf{KDM Graph Model} & \textbf{79.50\%} & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The KDM graph model achieves 79.50\% accuracy, surpassing all Bayesian network variants and neural baselines. Notably, KDM outperforms:
+\begin{itemize}
+    \item Na\"ive Bayes by +4.03 percentage points
+    \item FAN (the best BN baseline) by +2.40 percentage points
+    \item Random Forest (the best neural baseline) by +3.70 percentage points
+\end{itemize}
+
+These results demonstrate that KDM's end-to-end differentiable learning in kernel space provides advantages over both traditional Bayesian network approaches and modern neural methods on this challenging credit classification task.
+
+%==============================================================================
+\subsection{Adult Income (Census) Dataset}
+\label{sec:exp_adult}
+
+\subsubsection{Dataset Description}
+
+The Adult Income dataset~\citep{adult_census}, also known as the Census Income dataset, is extracted from the 1994 US Census database. It represents a large-scale benchmark with 48,842 instances for predicting whether an individual's annual income exceeds \$50,000.
+
+\textbf{Continuous features (6)}: Age in years, final sampling weight (fnlwgt), education level in years, capital gains in dollars, capital losses in dollars, and hours worked per week.
+
+\textbf{Discrete features (8)}: Work class (9 categories including Private, Self-employed, Government sectors), education level (16 categories from Preschool to Doctorate), marital status (7 categories), occupation (14 categories), relationship status (6 categories), race (5 categories), sex (2 categories), and native country (41 countries).
+
+\textbf{Target variable}: Binary classification indicating income $\leq$\$50K or $>$\$50K. The dataset exhibits significant class imbalance with approximately 75\% earning $\leq$\$50K and 25\% earning $>$\$50K. Missing values (denoted by ``?'' in workclass, occupation, and native-country) were removed, resulting in 45,222 complete instances.
+
+\subsubsection{Model Architecture}
+
+Given the larger scale of this dataset, we employ a scaled architecture with increased capacity:
+\begin{itemize}
+    \item \textbf{Continuous branch}: $\text{dim}_x = 6 \rightarrow \text{dim}_y = 10$, with 50 components and trainable RBF kernel
+    \item \textbf{Discrete branch}: $\text{dim}_x = 103 \rightarrow \text{dim}_y = 18$, with 60 components and Cosine kernel
+    \item \textbf{Target layer}: $\text{dim}_x = 180 \rightarrow \text{dim}_y = 2$, with 70 components
+\end{itemize}
+
+Training hyperparameters were adjusted for the larger dataset: batch size of 128, initial learning rate of $10^{-3}$, and 300 maximum epochs with early stopping patience of 15.
+
+\subsubsection{Results}
+
+Table~\ref{tab:adult_results} presents the performance comparison on the Adult Income dataset.
+
+\begin{table}[h]
+\centering
+\caption{Performance comparison on Adult Income dataset}
+\label{tab:adult_results}
+\begin{tabular}{lccc}
+\toprule
+Method & Accuracy & Std. & AUC \\
+\midrule
+\multicolumn{4}{l}{\textit{Bayesian Network Methods}} \\
+Na\"ive Classifier (predict majority) & 75.2\% & -- & -- \\
+Na\"ive Bayes & $\sim$82\% & -- & -- \\
+\midrule
+\multicolumn{4}{l}{\textit{Neural Baselines}} \\
+MLP (2 hidden layers) & 85.23\% & 0.28 & 0.91 \\
+Gradient Boosting & 86.98\% & 0.36 & 0.93 \\
+Random Forest & 85.56\% & 0.23 & 0.91 \\
+\midrule
+\textbf{KDM Graph Model} & \textbf{85.38\%} & -- & \textbf{0.91} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The KDM graph model achieves 85.38\% accuracy with an ROC-AUC of 0.91. Compared to probabilistic baselines, KDM outperforms Na\"ive Bayes by approximately 3 percentage points and achieves performance comparable to MLP (85.23\%) and Random Forest (85.56\%). While Gradient Boosting achieves higher accuracy (86.98\%), KDM maintains competitive performance while providing the interpretability benefits of a probabilistic graphical model. This demonstrates that KDM scales effectively to larger datasets.
+
+%==============================================================================
+\subsection{Summary and Discussion}
+\label{sec:exp_summary}
+
+Table~\ref{tab:summary} summarizes the KDM graph model performance across all benchmark datasets compared to the best baselines.
+
+\begin{table}[h]
+\centering
+\caption{Summary of KDM performance across benchmark datasets}
+\label{tab:summary}
+\begin{tabular}{lccccc}
+\toprule
+Dataset & N & Features & KDM Acc. & Best BN & Best Neural \\
+\midrule
+Heart Disease & 303 & 5c + 8d & \textbf{90.00\%} & 89\% & 82.33\% \\
+German Credit & 1,000 & 7c + 13d & \textbf{79.50\%} & 77.10\% & 75.80\% \\
+Adult Income & 48,842 & 6c + 8d & 85.38\% & $\sim$82\% & 86.98\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textit{Legend: c = continuous features, d = discrete features, BN = Bayesian Network baseline, Neural = best of MLP/GB/RF}
+
+\subsubsection{Key Findings}
+
+\begin{enumerate}
+    \item \textbf{Superior performance on small-to-medium datasets}: KDM significantly outperforms both Bayesian network methods and neural baselines on Heart Disease (+7.67\% vs best neural) and German Credit (+3.70\% vs best neural). The dual-branch architecture with appropriate kernels is particularly effective when sample sizes are limited.
+
+    \item \textbf{Competitive on large-scale data}: On the Adult Income dataset (48K+ samples), KDM achieves performance comparable to neural methods (85.38\% vs MLP's 85.23\%), demonstrating scalability while maintaining the benefits of a probabilistic framework.
+
+    \item \textbf{Effective mixed-type data handling}: The dual-branch architecture with kernel-specific processing (RBF for continuous, Cosine for discrete) effectively handles heterogeneous feature spaces without requiring discretization of continuous variables.
+
+    \item \textbf{Consistent improvement over Bayesian networks}: KDM outperforms traditional Bayesian network methods across all three datasets, with improvements of +1\% (Heart Disease), +2.4\% (German Credit), and +3\% (Adult Income) over the best comparable BN baselines.
+\end{enumerate}
+
+\subsubsection{Architectural Configurations}
+
+Table~\ref{tab:architecture} details the architectural configurations used for each dataset.
+
+\begin{table}[h]
+\centering
+\caption{KDM Graph Model architectural configurations}
+\label{tab:architecture}
+\begin{tabular}{lccccc}
+\toprule
+Dataset & $\text{dim}_y$ (cont) & $\text{dim}_y$ (disc) & Components & Epochs & Batch Size \\
+\midrule
+Heart Disease & 14 & 14 & 25/25/35 & 500 & 32 \\
+German Credit & 12 & 16 & 30/35/40 & 500 & 32 \\
+Adult Income & 10 & 18 & 50/60/70 & 300 & 128 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The component counts (continuous/discrete/target) were scaled based on dataset complexity and size. Larger datasets benefit from increased model capacity, while regularization strength was adjusted to prevent overfitting.

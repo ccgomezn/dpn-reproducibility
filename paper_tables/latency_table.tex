@@ -1,0 +1,14 @@
+\begin{table}[h]
+\centering
+\caption{Inference latency per sample (ms). CC values include Julia subprocess startup and are not directly comparable.}
+\label{tab:latency}
+\begin{tabular}{lcccccccc}
+\toprule
+Method & Heart Disease & German Credit & PIMA Diabetes & Adult Income & Australian Credit & Credit Approval (CRX) & Auto MPG & Wine Quality \\
+\midrule
+KDM & 2.239 & 1.860 & 1.244 & 0.734 & 0.853 & 0.891 & 0.886 & 0.488 \\
+XGBoost & 0.016 & 0.005 & 0.006 & 0.002 & 0.003 & 0.003 & 0.003 & 0.002 \\
+MLP & 2.054 & 1.584 & 1.515 & 0.006 & 0.138 & 0.092 & 0.015 & 0.007 \\
+\bottomrule
+\end{tabular}
+\end{table}

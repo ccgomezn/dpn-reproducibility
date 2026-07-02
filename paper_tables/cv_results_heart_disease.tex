@@ -1,0 +1,23 @@
+\begin{table}[h]
+\centering
+\caption{Classification results on Heart Disease (mean $\pm$ 95\% CI over 50 repeated-CV estimates).}
+\label{tab:heart_disease_cv}
+\begin{tabular}{lcccc}
+\toprule
+Method & Accuracy (\%) & AUC & ECE $\downarrow$ & NLL $\downarrow$ \\
+\midrule
+KDM_Flat & 75.91 $\pm$ 1.58 & 0.8367 $\pm$ 0.0161 & 0.1381 $\pm$ 0.0097 & 0.5668 $\pm$ 0.0362 \\
+MSPN & 69.43 $\pm$ 1.75 & 0.7333 $\pm$ 0.0227 & 0.2555 $\pm$ 0.0161 & 1.0092 $\pm$ 0.0672 \\
+BN_Disc & 81.38 $\pm$ 1.55 & 0.8904 $\pm$ 0.0139 & 0.1364 $\pm$ 0.0130 & 0.5426 $\pm$ 0.0814 \\
+EiNet & 80.01 $\pm$ 1.22 & 0.8710 $\pm$ 0.0130 & 0.1220 $\pm$ 0.0080 & 0.4609 $\pm$ 0.0141 \\
+CC & 76.83 $\pm$ 1.80 & 0.8477 $\pm$ 0.0177 & 0.1825 $\pm$ 0.0155 & 0.8042 $\pm$ 0.0937 \\
+PFC & 67.05 $\pm$ 2.43 & 0.7411 $\pm$ 0.0266 & 0.2296 $\pm$ 0.0203 & 0.8833 $\pm$ 0.0725 \\
+MLP & 79.03 $\pm$ 1.76 & 0.8644 $\pm$ 0.0169 & 0.1547 $\pm$ 0.0146 & 0.5197 $\pm$ 0.0283 \\
+XGBoost & 79.29 $\pm$ 1.40 & 0.8773 $\pm$ 0.0130 & 0.1562 $\pm$ 0.0122 & 0.5626 $\pm$ 0.0427 \\
+RandomForest & 82.69 $\pm$ 1.40 & 0.9041 $\pm$ 0.0128 & 0.1165 $\pm$ 0.0064 & 0.4055 $\pm$ 0.0310 \\
+GradientBoosting & 77.98 $\pm$ 1.56 & 0.8588 $\pm$ 0.0148 & 0.2045 $\pm$ 0.0145 & 1.1579 $\pm$ 0.1214 \\
+LightGBM & 79.49 $\pm$ 1.51 & 0.8756 $\pm$ 0.0130 & 0.1650 $\pm$ 0.0118 & 0.6765 $\pm$ 0.0688 \\
+\textbf{DPN (Ours)} & \textbf{85.05 $\pm$ 1.19} & 0.9012 $\pm$ 0.0116 & 0.1408 $\pm$ 0.0111 & 0.4279 $\pm$ 0.0307 \\
+\bottomrule
+\end{tabular}
+\end{table}

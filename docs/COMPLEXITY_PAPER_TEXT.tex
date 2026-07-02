@@ -1,0 +1,106 @@
+% =====================================================================
+% Ready-to-paste LaTeX for the DPN complexity / scalability material.
+% Three placements: (1) a Complexity subsection (theory, no data needed),
+% (2) the sparsity experiment paragraph + \input the generated table,
+% (3) a Limitations sentence. Numbers are from docs/COMPLEXITY_AND_SPARSITY.md
+% (verified against source) and examples/results/joint_sparsity_*.csv (measured,
+% seed 42, all forward-reconstruction gates < 1.3e-6).
+%
+% Symbols: N samples; n_c,n_d,n_t = component counts (cont/disc/target);
+% d_c,d_d = branch output dims (dim_y_cont, dim_y_disc); D = d_c d_d (Cartesian
+% join dim); K classes. All reported runs use merge_mode='cartesian' (the default).
+% =====================================================================
+
+
+% ---------------------------------------------------------------------
+% PLACEMENT 1 — Computational complexity (method/scalability section).
+% Defensible today; needs NO experiment.
+% ---------------------------------------------------------------------
+\subsection{Computational complexity}
+\label{sec:complexity}
+
+Inference walks the graph in topological order; each node runs one kernel--density-matrix
+layer whose cost is dominated by a single Gram-matrix contraction between the input state
+$(N, n_{\mathrm{in}}, \mathrm{dim}_x)$ and the prototype bank $(n_{\mathrm{comp}}, \mathrm{dim}_x)$.
+For both the RBF and cosine kernels this is $\Theta(N\, n_{\mathrm{in}}\, n_{\mathrm{comp}}\, \mathrm{dim}_x)$.
+In the dual-branch architecture every node consumes a pure state ($n_{\mathrm{in}}=1$), giving a
+per-node cost of $\Theta(N\, n_{\mathrm{comp}}\, \mathrm{dim}_x)$ and a whole-forward time
+%
+\begin{equation}
+T_{\mathrm{fwd}} \;=\; O\!\Big(\underbrace{N\, n_c\, \mathrm{cont\_dim}}_{\text{continuous branch}}
+\;+\; \underbrace{N\, n_d\, \mathrm{disc\_dim}}_{\text{discrete branch}}
+\;+\; \underbrace{N\, n_t\, d_c d_d}_{\text{target}}\Big),
+\label{eq:fwd-complexity}
+\end{equation}
+%
+with peak activation memory $O\big((N + n_t)\,d_c d_d\big)$ (the transient joint state dominates)
+and no $O(N^2)$ kernel matrix: inference is linear and inductive in $N$, and memory is
+$O(\text{batch}\cdot n_{\mathrm{comp}})$ once batched. Training has the same asymptotics scaled by the
+number of optimization steps. The single-branch variant (continuous-only) drops the third term and
+its $d_c d_d$ factor entirely.
+
+The dominant term is the target node, whose kernel feature dimension is the \emph{Cartesian join}
+$D = d_c\, d_d$ formed by merging the two branch distributions. Because $D$ is a \emph{product} of two
+dimensions each comparable to an input dimension, the target term $N\, n_t\, d_c d_d$ is the scaling
+wall: on our dual-branch datasets $D \in [96, 196]$, an order of magnitude larger than the
+concatenation ($d_c + d_d$) alternative.
+
+\paragraph{Sparse-matrix reformulation.}
+The join is exactly rank-one: $p_{(i,j)} = a_i\, b_j$, the outer product of the two branch outputs
+$a\in\Delta^{d_c-1}$, $b\in\Delta^{d_d-1}$. Its mass concentrates because per-branch concentration
+\emph{multiplies}: if each branch effectively occupies $s_c, s_d$ coordinates, the joint occupies
+$\approx s_c s_d \ll D$. Retaining only the top-$k$ joint coordinates (equivalently, thresholding
+$a_i b_j > \tau$) reduces the target contraction from $O(N\, n_t\, D)$ to $O(N\, n_t\, k)$, with the
+distance computed exactly against the dense prototypes via a precomputed complement-norm constant.
+The approximation is controlled: writing $\delta$ for the dropped joint mass, the readout
+$\mathrm{dm2discrete}$ is an $\ell_1$ non-expansion and the responsibility softmax is
+$\tfrac12$-Lipschitz, so keeping mass $\ge 1-\varepsilon$ perturbs the predicted class distribution by
+$\|\Delta\|_1 \le (C/\sigma^2)\,\delta$ (linear in $\delta$; the constant $C$ is prototype-scale
+dependent and the $1/\sigma^2$ factor reflects that sharper kernels are more pruning-sensitive).
+We stress this prunes the \emph{feature dimension} $D$, not the prototype count $n_t$ (a complementary
+axis), and is a structural, input-driven gate applied \emph{before} the matmul.
+
+
+% ---------------------------------------------------------------------
+% PLACEMENT 2 — Sparsity experiment (experiments/appendix). Uses measured data.
+% \input the generated table: examples/paper/joint_sparsity_table.tex
+% ---------------------------------------------------------------------
+\paragraph{The join is empirically sparse (Table~\ref{tab:joint-sparsity}).}
+We measure the rank-one join $p_{ij}=a_ib_j$ on the held-out test folds of every dual-branch dataset
+(post-hoc on the trained models; a numpy re-implementation of the target forward matches the model's
+predictions to $<\!1.3\times10^{-6}$, so all reported deltas are pruning effects, not artifacts).
+The effective support ESS $=1/\sum_{ij}p_{ij}^2$ is $5$--$10\%$ of $D$ across all datasets, confirming
+the predicted multiplicative concentration. Pruning the join to its top-$k$ coordinates per sample and
+recomputing the exact target readout, inference retains full accuracy ($\le 0.5$pp change) at
+$k^\star$ as small as $4$--$19\%$ of $D$ on six of seven datasets (German, the least compressible, needs
+$33\%$); aggressive pruning ($k\!\le\!4$) does degrade accuracy, so the operating point is
+moderate, not extreme. This turns the $O(N\,n_t\,D)\!\to\!O(N\,n_t\,k)$ reduction of
+Eq.~\eqref{eq:fwd-complexity} into a $\sim\!3$--$25\times$ cut of the target matmul's feature dimension
+at negligible accuracy cost.
+
+% \input{joint_sparsity_table.tex}   % <-- generated at examples/paper/joint_sparsity_table.tex
+
+\paragraph{Measured wall-clock (target contraction).}
+Isolating the target contraction and timing dense ($O(N\,n_t\,D)$) against the exact-to-dense sparse
+variant ($O(N\,n_t\,k)$, shared support, complement-norm restored) across inference batch sizes
+$N\in\{64,\dots,10^5\}$ on this hardware (single thread), the sparse form is consistently faster and the
+gain \emph{grows with $N$} as the matmul FLOPs come to dominate: e.g.\ on Heart ($D{=}196$) the $k{=}8$
+speedup rises from $2.3\times$ at $N{=}64$ to $3.4\times$ at $N{=}10^5$. Across the high-$D$ datasets the
+measured speedup is $\sim\!2$--$4\times$ (best $4.1\times$ on German), \emph{below} the ideal $D/k$
+($\sim\!6$--$24\times$) because the $O(N\,n_t)$ elementwise kernel operations (the exponential, the
+squaring, the query norm) and the output write are a $k$-independent floor once the $\langle q,c_x\rangle$
+matmul is pruned. We report this honestly: sparsifying the join is an \emph{asymptotic-throughput}
+optimization delivering a measured few-fold speedup on the dominant term at near-zero accuracy cost, not
+a full $D/k$ reduction, and at present dataset sizes the join contraction is itself a minor fraction of
+end-to-end latency (dominated by framework overhead and the branch layers). Absolute timings are
+machine-specific; the reported quantity is the dense/sparse ratio.
+
+
+% ---------------------------------------------------------------------
+% PLACEMENT 3 — Limitations / future work (one sentence).
+% ---------------------------------------------------------------------
+% (Append to Limitations:)
+% The sparse-join reformulation narrows but does not close the per-sample latency gap to
+% gradient-boosted trees (a dense-GEMM vs.\ integer-comparison constant, not an $N$-scaling issue),
+% and it prunes the join dimension $D$ rather than the prototype set $n_t$; prototype pruning is a
+% complementary optimization we leave to future work.

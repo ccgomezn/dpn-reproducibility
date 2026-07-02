@@ -1,0 +1,2 @@
+results/predictions/*.npz filter=lfs diff=lfs merge=lfs -text
+results/predictions/*.csv filter=lfs diff=lfs merge=lfs -text

@@ -1,0 +1,20 @@
+\begin{table}[h]
+\centering
+\caption{Ablation Study on Heart Disease Dataset}
+\label{tab:ablation}
+\begin{tabular}{lcc}
+\toprule
+Configuration & Accuracy (\%) & AUC \\
+\midrule
+\textbf{Full KDM Model} & \textbf{85.67 $\pm$ 3.59} & \textbf{0.9085 $\pm$ 0.0299} \\
+Single Branch (RBF all) & 81.00 $\pm$ 6.29 & 0.8250 $\pm$ 0.0837 \\
+No Cartesian Product & 78.00 $\pm$ 13.06 & 0.8353 $\pm$ 0.1165 \\
+RBF for All Features & 85.00 $\pm$ 2.98 & 0.8902 $\pm$ 0.0368 \\
+Cosine for All Features & 85.67 $\pm$ 4.29 & 0.8897 $\pm$ 0.0669 \\
+Fixed Bandwidth & 87.00 $\pm$ 3.86 & 0.9083 $\pm$ 0.0283 \\
+Half Components (12/12/17) & 79.00 $\pm$ 12.89 & 0.8462 $\pm$ 0.1281 \\
+Double Components (50/50/70) & 84.67 $\pm$ 4.14 & 0.8900 $\pm$ 0.0411 \\
+Uniform Weights (Fixed) & 86.33 $\pm$ 3.23 & 0.9129 $\pm$ 0.0252 \\
+\bottomrule
+\end{tabular}
+\end{table}

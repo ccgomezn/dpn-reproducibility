@@ -1,0 +1,23 @@
+\begin{table}[h]
+\centering
+\caption{Classification results on German Credit (mean $\pm$ 95\% CI over 50 repeated-CV estimates).}
+\label{tab:german_credit_cv}
+\begin{tabular}{lcccc}
+\toprule
+Method & Accuracy (\%) & AUC & ECE $\downarrow$ & NLL $\downarrow$ \\
+\midrule
+KDM_Flat & 72.18 $\pm$ 0.69 & 0.7268 $\pm$ 0.0151 & 0.0999 $\pm$ 0.0069 & 0.5741 $\pm$ 0.0138 \\
+MSPN & 67.03 $\pm$ 1.07 & 0.6567 $\pm$ 0.0132 & 0.2318 $\pm$ 0.0106 & 1.0058 $\pm$ 0.0379 \\
+BN_Disc & 72.69 $\pm$ 0.78 & 0.7412 $\pm$ 0.0104 & 0.0685 $\pm$ 0.0056 & 0.5439 $\pm$ 0.0148 \\
+EiNet & 74.00 $\pm$ 0.66 & 0.7641 $\pm$ 0.0077 & 0.0882 $\pm$ 0.0063 & 0.5379 $\pm$ 0.0092 \\
+CC & 59.58 $\pm$ 2.06 & 0.6007 $\pm$ 0.0154 & 0.3598 $\pm$ 0.0211 & 3.0561 $\pm$ 0.3073 \\
+PFC & 70.00 $\pm$ 0.00 & 0.6297 $\pm$ 0.0155 & 0.3000 $\pm$ 0.0000 & 8.0862 $\pm$ 0.0603 \\
+MLP & 74.06 $\pm$ 0.68 & 0.7715 $\pm$ 0.0135 & 0.0673 $\pm$ 0.0046 & 0.5132 $\pm$ 0.0090 \\
+XGBoost & 75.19 $\pm$ 0.71 & 0.7782 $\pm$ 0.0092 & 0.1111 $\pm$ 0.0061 & 0.5618 $\pm$ 0.0165 \\
+\textbf{RandomForest} & \textbf{76.03 $\pm$ 0.60} & 0.7957 $\pm$ 0.0085 & 0.0688 $\pm$ 0.0058 & 0.4962 $\pm$ 0.0050 \\
+GradientBoosting & 74.72 $\pm$ 0.71 & 0.7707 $\pm$ 0.0091 & 0.1461 $\pm$ 0.0071 & 0.6423 $\pm$ 0.0216 \\
+LightGBM & 75.69 $\pm$ 0.68 & 0.7799 $\pm$ 0.0098 & 0.1138 $\pm$ 0.0070 & 0.5706 $\pm$ 0.0185 \\
+DPN (Ours) & 75.76 $\pm$ 0.79 & 0.7450 $\pm$ 0.0198 & 0.1038 $\pm$ 0.0101 & 0.5648 $\pm$ 0.0199 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,29 @@
+# Citation File Format 1.2.0 — https://citation-file-format.github.io/
+# This file is valid CFF but contains PLACEHOLDERS you MUST fill in before release.
+# Search for "TODO" and replace each one.
+cff-version: 1.2.0
+message: "If you use this reproducibility package, please cite it as below."
+type: software
+title: "Deep Particle Networks — reproducibility package"
+abstract: >-
+  Standalone reproducibility package for the JMLR paper on Deep Particle
+  Networks (DPN; referred to as KDM / kernel density matrices in the code).
+  Bundles the model implementation, the experiment harness, all result CSVs,
+  per-fold predictions, and the generated LaTeX tables needed to reproduce the
+  paper's experiments end to end.
+authors:
+  - family-names: "Gomez Neira"
+    given-names: "Cristhian Camilo"
+  - family-names: "Gonzalez Osorio"
+    given-names: "Fabio Augusto"
+license: LGPL-2.1
+# TODO: Zenodo DOI after upload — replace with the minted DOI, e.g. "10.5281/zenodo.XXXXXXX".
+#       Delete this comment and uncomment the two lines below once you have it.
+# doi: "TODO: Zenodo DOI after upload"
+# url: "https://doi.org/TODO"
+keywords:
+  - "machine learning"
+  - "density matrices"
+  - "deep learning"
+  - "probabilistic models"
+  - "reproducibility"
