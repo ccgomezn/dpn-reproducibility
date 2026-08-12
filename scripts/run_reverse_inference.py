@@ -22,7 +22,7 @@ os.environ["KERAS_BACKEND"] = "torch"
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repo root (contains kdm/ + experiment_utils/)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from experiment_utils.data_loaders import load_dataset, split_data
 from experiment_utils.configs import SEEDS

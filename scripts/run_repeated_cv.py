@@ -34,8 +34,7 @@ os.environ.setdefault("KERAS_BACKEND", "torch")
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repo root (contains kdm/ + experiment_utils/)
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))                    # scripts/ (for sibling drivers, e.g. run_baselines)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from experiment_utils.protocol import run_protocol
 from experiment_utils.cv_aggregate import aggregate_cv

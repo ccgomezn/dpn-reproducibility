@@ -15,7 +15,7 @@ import sys
 
 os.environ.setdefault("KERAS_BACKEND", "torch")
 # Mirror the other drivers so experiment_utils.* resolves regardless of CWD.
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repo root (contains kdm/ + experiment_utils/)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import argparse
 import glob

@@ -5359,3 +5359,22 @@ results/predictions/xgboost_wine_quality_seed46.npz
 # docs (1 files)
 docs/PINEAU_CHECKLIST.md
 
+
+== v2.0.0 additions (tensor-product model) ==
+results_tensor/           all paper-reported results (tensor merge)
+  results_tensor/TENSOR_RESULTS_SUMMARY.md
+  results_tensor/adult_repeated_cv_results.csv
+  results_tensor/joint_sparsity_stats.csv
+  results_tensor/joint_sparsity_sweep.csv
+  results_tensor/multiclass_results.csv
+  results_tensor/powered_ablation_results.csv
+  results_tensor/regression_results.csv
+  results_tensor/repeated_cv_per_fold.csv
+  results_tensor/repeated_cv_results.csv
+  results_tensor/reverse_inference_results.csv
+  results_tensor/significance_results.csv
+  results_tensor/structured_cv_results.csv
+  results_tensor/predictions/          (665 npz)
+  results_tensor/predictions_ablation/ (950 npz)
+scripts/run_joint_sparsity_tensor.py   sparsity of the tensor measure
+scripts/ab_tensor_vs_cartesian.py      tensor-vs-cartesian A/B check

@@ -31,7 +31,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repo root (contains kdm/ + experiment_utils/)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from kdm.models import KDMRegressModel
 from experiment_utils.data_loaders import load_auto_mpg_regression

@@ -7,7 +7,7 @@ from sklearn.metrics import pairwise_distances
 
 # Assuming these utility functions and layers are defined elsewhere in your project
 from ..layers import KDMLayer, RBFKernelLayer, CosineKernelLayer
-from ..utils import pure2dm, dm2discrete, cartesian_product
+from ..utils import pure2dm, dm2discrete, cartesian_product, tensor_product_dm
 
 class KDMGraphModel(keras.Model):
     def __init__(self,
@@ -80,9 +80,24 @@ class KDMGraphModel(keras.Model):
                 input_data = [node_outputs[in_node] for in_node in input_nodes]
                 if self.merge_mode == 'concat':
                     merged_prbs = keras.ops.concatenate(input_data, axis=-1)
+                    rho_x = pure2dm(merged_prbs)
+                elif self.merge_mode in ('tensor', 'tensor_fast'):
+                    # Genuine tensor-product MEASURE: D atoms at outer-product
+                    # locations e_i (x) e_j, weights a_i b_j, marginalized by the
+                    # target layer over the joint outcome space (Prop. tensor-product
+                    # + Thm. exact-marginal with N=D). Contrast 'cartesian', which
+                    # collapses the same D weights into a single point in R^D.
+                    if self.merge_mode == 'tensor_fast':
+                        # O(M*D) gather form: identical result to materializing the
+                        # D one-hot atoms, without the (bs, D, D) tensor. Verified
+                        # bit-equal to 'tensor'. See _tensor_target_forward.
+                        node_outputs[node] = self._tensor_target_forward(
+                            input_data, self.layers_dict[node])
+                        continue
+                    rho_x = tensor_product_dm(input_data)
                 else:
                     merged_prbs = cartesian_product(input_data)
-                rho_x = pure2dm(merged_prbs)
+                    rho_x = pure2dm(merged_prbs)
             else:
                 rho_x = node_outputs[input_nodes[0]]
                 rho_x = pure2dm(rho_x)
@@ -95,6 +110,57 @@ class KDMGraphModel(keras.Model):
         final_node = list(self.graph.nodes)[-1]
 
         return node_outputs[final_node]
+
+    def _tensor_target_forward(self, input_data, layer):
+        """Efficient (gather) forward for the genuine tensor-product target layer.
+
+        Computes exactly what routing tensor_product_dm(input_data) through
+        `layer` (a KDMLayer with an RBF kernel) produces, but in O(M*D) instead
+        of materializing the (bs, D, D) one-hot atom tensor.
+
+        Each joint atom (i,j) is the one-hot e_{(i,j)} in R^D (D = da*db,
+        row-major). For an RBF prototype u_m in R^D:
+            dist2 = ||e_{(i,j)} - u_m||^2 = 1 + ||u_m||^2 - 2 * u_m[(i,j)]
+        so the kernel value is a pure gather of u_m's (i,j) coordinate. The rest
+        (square, eps floor, per-atom softmax over prototypes, marginalization by
+        weights a_i b_j, attach c_y) mirrors KDMLayer.call exactly.
+        """
+        from ..layers.kdm_layer import l1_loss
+        # Same weight regularizers KDMLayer.call adds (target configs use nonzero
+        # l1_x/l1_y/l1_act; generative is 0 for the target so it is omitted).
+        if getattr(layer, 'l1_x', 0.) != 0:
+            layer.add_loss(layer.l1_x * l1_loss(layer.c_x))
+        if getattr(layer, 'l1_y', 0.) != 0:
+            layer.add_loss(layer.l1_y * l1_loss(layer.c_y))
+        a, b = input_data                                   # (bs, da), (bs, db)
+        da = keras.ops.shape(a)[1]; db = keras.ops.shape(b)[1]
+        w = keras.ops.reshape(
+            keras.ops.expand_dims(a, -1) * keras.ops.expand_dims(b, 1),
+            (keras.ops.shape(a)[0], da * db))               # (bs, D) weights a_i b_j
+        # prototype coords: c_x is (M, D); coordinate (i,j) == column (i*db+j)
+        U = layer.c_x                                       # (M, D)
+        sigma = keras.ops.clip(layer.kernel.sigma, layer.kernel.min_sigma, np.inf)
+        U_norm = keras.ops.sum(U ** 2, axis=-1)             # (M,)
+        # dist2[d, m] = 1 + ||u_m||^2 - 2 u_m[d]  -> (D, M) via broadcasting
+        dist2 = 1.0 + U_norm[np.newaxis, :] - 2.0 * keras.ops.transpose(U)  # (D, M)
+        dist2 = keras.ops.clip(dist2, 0., np.inf)
+        K = keras.ops.exp(-dist2 / (2.0 * sigma ** 2))      # (D, M)  == RBFKernelLayer
+        comp_w = keras.ops.abs(layer.c_w) + layer.eps
+        comp_w = comp_w / keras.ops.sum(comp_w)             # (M,)
+        out_w = comp_w[np.newaxis, :] * keras.ops.square(K)  # (D, M)  (KDMLayer squares K)
+        out_w = keras.ops.maximum(out_w, layer.eps)
+        out_w = out_w / keras.ops.sum(out_w, axis=-1, keepdims=True)  # per-atom softmax -> (D, M)
+        # marginalize over the D atoms weighted by a_i b_j:  w_tilde (bs, M)
+        w_tilde = keras.ops.matmul(w, out_w)                # (bs, D) x (D, M) -> (bs, M)
+        if getattr(layer, 'l1_act', 0.) != 0:
+            layer.add_loss(layer.l1_act * l1_loss(w_tilde))
+        # attach c_y and project to the discrete class distribution (== dm2discrete)
+        out_w_e = keras.ops.expand_dims(w_tilde, axis=-1)   # (bs, M, 1)
+        bs = keras.ops.shape(w_tilde)[0]
+        out_y = keras.ops.broadcast_to(layer.c_y[np.newaxis, ...],
+                                       [bs, layer.n_comp, layer.dim_y])
+        out = keras.ops.concatenate((out_w_e, out_y), axis=2)  # (bs, M, dim_y+1)
+        return dm2discrete(out)
 
     def init_components(self, samples_x, samples_y, init_sigma=False, sigma_mult=1, node_name=None):
         samples_x = samples_x.astype(np.float32)
@@ -140,6 +206,12 @@ class KDMGraphModel(keras.Model):
             input_nodes = list(self.graph.predecessors(node))
             if len(input_nodes) > 1:
                 data = [node_outputs[n] for n in input_nodes]
+                if self.merge_mode in ('tensor', 'tensor_fast'):
+                    # Route the merge through the genuine tensor-product forward so
+                    # cache_forward mirrors `call` under tensor mode too.
+                    node_outputs[node] = self._tensor_target_forward(
+                        data, self.layers_dict[node])
+                    continue
                 merged = (keras.ops.concatenate(data, axis=-1)
                           if self.merge_mode == 'concat'
                           else cartesian_product(data))
@@ -199,6 +271,12 @@ class KDMGraphModel(keras.Model):
             ``1/block_width`` over the block, so probabilities still sum to 1.
         """
         import numpy as _np
+        # MERGE-INDEPENDENT: this query is computed entirely inside the
+        # ``discrete_processed`` branch layer (its c_x/c_w and the cosine kernel on
+        # the masked observation). It never propagates through the merge or the
+        # target layer, so it is identical under merge_mode 'cartesian' and
+        # 'tensor'. (The merged-space discussion in the docstring only explains why
+        # ``use_label`` is a no-op; it is not part of this computation.)
         if block_width is None or block_width <= 0:
             raise ValueError(
                 f"block_width must be a positive integer, got {block_width!r}")

@@ -93,6 +93,40 @@ def cartesian_product(x):
         return ab
 
 
+def tensor_product_dm(x):
+    r'''
+    Build the genuine tensor-product particle MEASURE from two branch
+    probability vectors, as a density matrix the next KDMLayer marginalizes over.
+
+    Given branch distributions a (bs, da) and b (bs, db), the tensor-product
+    measure P_a (x) P_b has D = da*db atoms: atom (i,j) sits at the OUTER-product
+    location e_i (x) e_j (the one-hot e_{(i,j)} in R^D, row-major to match
+    cartesian_product) with weight a_i*b_j. Returns a dm of shape
+    (bs, D, D+1): component (i,j) has weight a_i b_j and location e_{(i,j)}.
+
+    Unlike pure2dm(cartesian_product([a,b])) -- which collapses the D numbers
+    a_i b_j into a SINGLE particle located at the point (a_i b_j) in R^D -- this
+    keeps the D atoms distinct so the target layer performs genuine
+    marginalization over the joint outcome space (Algorithm 1 with N=D). The
+    one-hot outer-product locations are what preserve the (i,j) coupling: a
+    free target prototype in R^D can weight each pair individually, so the
+    marginal does NOT factor into a product of the two branch marginals.
+    '''
+    a, b = x  # (bs, da), (bs, db)
+    da = keras.ops.shape(a)[1]
+    db = keras.ops.shape(b)[1]
+    bs = keras.ops.shape(a)[0]
+    D = da * db
+    # weights w_{(i,j)} = a_i b_j, row-major (i outer, j inner) -> matches cartesian_product
+    w = keras.ops.reshape(
+        keras.ops.expand_dims(a, -1) * keras.ops.expand_dims(b, 1),
+        (bs, D))                                   # (bs, D)
+    # locations: e_{(i,j)} one-hot in R^D -> the D x D identity, batched
+    loc = keras.ops.broadcast_to(
+        keras.ops.eye(D)[np.newaxis, ...], (bs, D, D))  # (bs, D, D)
+    return comp2dm(w, loc)                          # (bs, D, D+1)
+
+
 def pure_dm_overlap(x, dm, kernel):
     '''
     Calculates the overlap of a state  \phi(x) with a density 

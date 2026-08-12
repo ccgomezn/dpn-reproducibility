@@ -60,6 +60,7 @@ def create_kdm_model(dataset_name, cont_dim, disc_dim, config_overrides=None, nu
         sigma=1.0,
         nodes=nodes,
         edges=edges,
+        merge_mode=config.get('merge_mode', os.environ.get('DPN_MERGE_MODE', 'cartesian')),
     )
 
     return model, config
@@ -434,6 +435,68 @@ def _prepare_inputs(split, is_dual):
         test_inputs = {
             'continuous_input': split['X_cont_test'].astype(np.float32),
         }
+    return train_inputs, test_inputs
+
+
+def _prepare_inputs_structured(split, structure_spec):
+    """Prepare per-group model input dicts for a structured (grouped) DPN graph.
+
+    .. deprecated::
+        The canonical structured router is
+        ``experiment_utils.structured_graph.prepare_structured_inputs``, which
+        keys inputs by ``"<group name>_input"`` to match the input-node names
+        emitted by ``build_structured_graph`` / ``create_structured_kdm_model``.
+        This function keys by the plain group ``name`` and is retained only as an
+        independently-tested cross-check that the two column derivations agree
+        (T20 slices via the precomputed ``cont_cols``/``disc_cols`` that
+        ``learn_feature_groups`` attaches; the canonical router recomputes the
+        same columns from ``features`` + ``spec``). It produces the same slices;
+        drivers (T60+) MUST use the canonical router so keys line up with the
+        graph. Do not wire this into the structured CV path.
+
+    Unlike ``_prepare_inputs`` (which hardcodes the two whole-block keys
+    'continuous_input'/'discrete_input'), this routes each feature GROUP to its
+    own input array keyed by the group's node name. Continuous groups slice the
+    columns of X_cont (1:1 with spec['cont_features']); discrete groups slice the
+    one-hot columns of X_disc (the contiguous per-feature blocks, already
+    resolved to flat integer column indices in ``group['disc_cols']`` by the
+    structure-learning column-range helper). Only *_train / *_test arrays from
+    ``split`` are read, so this is leak-free by construction.
+
+    Args:
+        split: dict from split_data() with X_cont_train/test and (for datasets
+            with discrete features) X_disc_train/test.
+        structure_spec: dict with key 'groups', a list of
+            {'name': str, 'kind': 'continuous'|'discrete',
+             'cont_cols': list[int]  (when kind=='continuous'),
+             'disc_cols': list[int]  (when kind=='discrete')}.
+
+    Returns:
+        (train_inputs, test_inputs): dicts keyed by group node name; each value
+        is a float32 np.ndarray of the group's feature-subset columns.
+    """
+    train_inputs = {}
+    test_inputs = {}
+    for group in structure_spec['groups']:
+        name = group['name']
+        kind = group['kind']
+        if kind == 'continuous':
+            cols = list(group['cont_cols'])
+            X_tr = split['X_cont_train']
+            X_te = split['X_cont_test']
+        elif kind == 'discrete':
+            cols = list(group['disc_cols'])
+            X_tr = split['X_disc_train']
+            X_te = split['X_disc_test']
+        else:
+            raise ValueError(
+                f"group '{name}' has unsupported kind {kind!r}; "
+                "expected 'continuous' or 'discrete'"
+            )
+        # Column-subset select (advance-indexing preserves the given order,
+        # so a discrete group's concatenated blocks match disc_cols exactly).
+        train_inputs[name] = np.asarray(X_tr)[:, cols].astype(np.float32)
+        test_inputs[name] = np.asarray(X_te)[:, cols].astype(np.float32)
     return train_inputs, test_inputs
 
 

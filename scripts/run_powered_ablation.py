@@ -36,7 +36,7 @@ os.environ["KERAS_BACKEND"] = "torch"
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repo root (contains kdm/ + experiment_utils/)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from kdm.models import KDMGraphModel
@@ -124,7 +124,8 @@ def _build_full(cont_dim, disc_dim, cfg):
     ]
     return KDMGraphModel(encoded_size=2, dim_y=2, encoder=None,
                          n_comp=cfg['n_comp_target'], sigma=1.0,
-                         nodes=nodes, edges=edges)
+                         nodes=nodes, edges=edges,
+                         merge_mode=os.environ.get('DPN_MERGE_MODE', 'cartesian'))
 
 
 def _build_no_cartesian(cont_dim, disc_dim, cfg):
@@ -192,7 +193,8 @@ def _build_single_branch(cont_dim, disc_dim, cfg):
              ('continuous_processed', 'target')]
     return KDMGraphModel(encoded_size=2, dim_y=2, encoder=None,
                          n_comp=cfg['n_comp_target'], sigma=1.0,
-                         nodes=nodes, edges=edges)
+                         nodes=nodes, edges=edges,
+                         merge_mode=os.environ.get('DPN_MERGE_MODE', 'cartesian'))
 
 
 def _build_rbf_all(cont_dim, disc_dim, cfg):
@@ -232,7 +234,8 @@ def _build_rbf_all(cont_dim, disc_dim, cfg):
     ]
     return KDMGraphModel(encoded_size=2, dim_y=2, encoder=None,
                          n_comp=cfg['n_comp_target'], sigma=1.0,
-                         nodes=nodes, edges=edges)
+                         nodes=nodes, edges=edges,
+                         merge_mode=os.environ.get('DPN_MERGE_MODE', 'cartesian'))
 
 
 _BUILDERS = {

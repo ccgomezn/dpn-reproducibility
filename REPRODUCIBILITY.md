@@ -1,3 +1,5 @@
+> **v2.0.0 (tensor-product model).** All paper results use `merge_mode='tensor'` (the genuine tensor-product measure at the merge). Set `export DPN_MERGE_MODE=tensor` before running any driver. Tensor results and per-fold predictions are under `results_tensor/`.
+
 # Reproducibility — Deep Particle Networks (DPN / KDM)
 
 This document is generated from `examples/experiment_utils/configs.py`; the code, seed splits, and per-split predictions in this bundle are the single source of truth for every reported number.

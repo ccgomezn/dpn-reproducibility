@@ -1,6 +1,4 @@
 # Citation File Format 1.2.0 — https://citation-file-format.github.io/
-# This file is valid CFF but contains PLACEHOLDERS you MUST fill in before release.
-# Search for "TODO" and replace each one.
 cff-version: 1.2.0
 message: "If you use this reproducibility package, please cite it as below."
 type: software
@@ -17,10 +15,10 @@ authors:
   - family-names: "Gonzalez Osorio"
     given-names: "Fabio Augusto"
 license: LGPL-2.1
-# TODO: Zenodo DOI after upload — replace with the minted DOI, e.g. "10.5281/zenodo.XXXXXXX".
-#       Delete this comment and uncomment the two lines below once you have it.
-# doi: "TODO: Zenodo DOI after upload"
-# url: "https://doi.org/TODO"
+version: "2.0.0"
+date-released: "2026-08-11"
+doi: "10.5281/zenodo.21149795"
+url: "https://doi.org/10.5281/zenodo.21149795"
 keywords:
   - "machine learning"
   - "density matrices"

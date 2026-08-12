@@ -12,7 +12,70 @@ result CSVs, every per-fold prediction**, and the generated LaTeX tables — eno
 every number and table in the paper, and (given the compute budget) to re-run the experiments
 from scratch.
 
+
 ---
+
+## ⚠ Version 2.0.0 — the genuine tensor-product model
+
+**The model reported in the paper combines the two branches by the genuine
+tensor product of the branch distributions**: the target layer marginalizes
+over the D = d'_c x d'_d joint atoms (weights a_i * b_j, one-hot outer-product
+locations), implemented as `merge_mode='tensor'` in
+`kdm/models/kdm_graph_model.py` (`tensor_product_dm` in `kdm/utils.py`).
+Every number in the paper comes from this model; **all v2 results live in
+`results_tensor/`**. The v1 `results/` directory is kept for the baseline
+per-fold predictions (unchanged by the merge; the paired significance tests
+pair DPN-tensor folds against them) and as the legacy cartesian record.
+
+To re-run ANY experiment under the paper's model, set the environment switch
+first:
+
+```bash
+export DPN_MERGE_MODE=tensor
+```
+
+All commands run **from the package root** with the root on the import path
+(datasets and `experiment_utils/` resolve from there), e.g.:
+
+```bash
+PYTHONPATH=. python scripts/run_repeated_cv.py --methods DPN
+```
+
+(v2 fix: in v1.0.0 the scripts could not find `experiment_utils` when invoked
+as `python scripts/<driver>.py`; the `PYTHONPATH=.` prefix above is the
+supported invocation.)
+
+(Without it, drivers fall back to the legacy single-point 'cartesian' merge.)
+
+### Paper table -> script -> result file
+
+| Paper section / table | Script (`scripts/`) | Result file (`results_tensor/`) |
+|---|---|---|
+| Primary accuracy + NLL (6 datasets) | `run_repeated_cv.py --methods DPN` | `repeated_cv_results.csv`, `repeated_cv_per_fold.csv` |
+| Adult Income (3x5 reduced) | `run_repeated_cv.py --methods DPN --datasets adult_income --n-repeats 3` | `adult_repeated_cv_results.csv` |
+| Paired significance tallies | `run_significance_tests.py` over combined predictions (see below) | `significance_results.csv` |
+| Powered ablation | `run_powered_ablation.py` | `powered_ablation_results.csv` |
+| Structure comparison (flat vs learned, 7 datasets) | `run_structured_cv.py --datasets <all 7>` | `structured_cv_results.csv` |
+| Multi-class (Dermatology) | `run_multiclass.py` | `multiclass_results.csv` |
+| Regression (Auto MPG) | `run_regression.py` | `regression_results.csv` |
+| Reverse inference (incl. discrete-feature query) | `run_reverse_inference.py` | `reverse_inference_results.csv` |
+| Sparsity of the tensor measure (ESS / k95 / k*) | `run_joint_sparsity_tensor.py` | `joint_sparsity_stats.csv`, `joint_sparsity_sweep.csv` |
+| Tensor-vs-cartesian sanity A/B | `ab_tensor_vs_cartesian.py` | (console) |
+
+`results_tensor/TENSOR_RESULTS_SUMMARY.md` is a human-readable summary of all
+of the above. Per-fold DPN predictions are in `results_tensor/predictions/`
+(primary + Adult + structured) and `results_tensor/predictions_ablation/`.
+
+**Recomputing the paired significance tests** pairs the DPN-tensor folds with
+the (unchanged) baseline folds:
+
+```bash
+mkdir -p /tmp/sig/predictions
+cp results/predictions/{EiNet,MSPN,CC,KDM_Flat,BN_Disc,PFC,RandomForest,XGBoost,LightGBM,GradientBoosting,MLP}_*fold*.npz /tmp/sig/predictions/
+cp results_tensor/predictions/DPN_*fold*.npz /tmp/sig/predictions/
+PYTHONPATH=. python scripts/run_significance_tests.py --predictions-dir /tmp/sig/predictions \
+    --datasets heart_disease german_credit pima_diabetes australian_credit crx auto_mpg
+```
 
 ## Directory layout
 
